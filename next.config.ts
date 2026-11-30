@@ -29,7 +29,24 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+// Thumbnails live in this project's public Supabase storage bucket. next/image
+// resizes them to the card size (a 390 KB original becomes a few KB) and caches
+// the result. File names carry a timestamp, so a changed image gets a new URL.
+const imagePatterns = supabaseUrl
+  ? [
+      {
+        protocol: "https" as const,
+        hostname: new URL(supabaseUrl).hostname,
+        pathname: "/storage/v1/object/public/**",
+      },
+    ]
+  : [];
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: imagePatterns,
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
   // Drops the `X-Powered-By: Next.js` response header, which otherwise
   // fingerprints the framework (and indirectly narrows the version) for
   // anyone probing the site.

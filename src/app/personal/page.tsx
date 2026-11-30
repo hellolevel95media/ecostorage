@@ -6,7 +6,7 @@ import { MovingBanner } from "@/components/sections/MovingBanner";
 import { ServiceCard } from "@/components/sections/ServiceCard";
 import { ArticleCard } from "@/components/sections/ArticleCard";
 import { CardCarousel } from "@/components/ui/CardCarousel";
-import { getPageSections, getPublishedArticles, getServices, resolveSection } from "@/lib/content";
+import { getPageSections, getPublishedArticleCards, getServices, resolveSection } from "@/lib/content";
 import { buildMetadata } from "@/lib/site";
 
 export const revalidate = 60;
@@ -22,7 +22,7 @@ export default async function PersonalPage() {
   const [sections, services, articles] = await Promise.all([
     getPageSections("personal"),
     getServices("personal"),
-    getPublishedArticles(2),
+    getPublishedArticleCards(2),
   ]);
 
   const hero = resolveSection(sections, "personal", "hero");

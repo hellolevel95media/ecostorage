@@ -1,5 +1,5 @@
 import { ResourceFilterGrid } from "@/components/sections/ResourceFilterGrid";
-import { getPublishedArticles } from "@/lib/content";
+import { getPublishedArticleCards } from "@/lib/content";
 import { buildMetadata } from "@/lib/site";
 
 export const revalidate = 60;
@@ -11,7 +11,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function ChineseResourcesPage() {
-  const articles = await getPublishedArticles(undefined, "zh");
+  const articles = await getPublishedArticleCards(undefined, "zh");
 
   return (
     <section lang="zh" className="snap-section-flow mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

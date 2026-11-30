@@ -1,6 +1,6 @@
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { FALLBACK_SECTIONS, FALLBACK_SERVICES, type SectionCopy } from "@/lib/fallback-content";
-import type { Article, Section, Service } from "@/types/database";
+import type { Article, ArticleCardData, Section, Service } from "@/types/database";
 
 function fallbackServicesAsRows(category?: "personal" | "corporate"): Service[] {
   const now = new Date().toISOString();
@@ -102,6 +102,34 @@ export async function getPublishedArticles(
     // ("Full article content will appear here...") under real-sounding
     // titles whenever nothing happened to be published yet.
     return data ?? [];
+  } catch {
+    return [];
+  }
+}
+
+// Card listings (home, /resources, related articles) only need these columns.
+// Selecting "*" there sent every article body to the browser inside the page
+// data, roughly 200 KB extra on /resources.
+const ARTICLE_CARD_COLUMNS = "id, slug, title, category, thumbnail_url, excerpt, published_at, locale";
+
+export async function getPublishedArticleCards(
+  limit?: number,
+  locale: "en" | "zh" | "all" = "en"
+): Promise<ArticleCardData[]> {
+  try {
+    const supabase = createPublicSupabaseClient();
+    let query = supabase
+      .from("articles")
+      .select(ARTICLE_CARD_COLUMNS)
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    if (locale !== "all") query = query.eq("locale", locale);
+    if (limit) query = query.limit(limit);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data ?? []) as ArticleCardData[];
   } catch {
     return [];
   }

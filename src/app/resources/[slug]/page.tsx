@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MediaPlaceholder } from "@/components/ui/MediaPlaceholder";
 import { ButtonLink } from "@/components/ui/Button";
-import { getArticleBySlug, getPublishedArticles } from "@/lib/content";
+import { getArticleBySlug, getPublishedArticleCards, getPublishedArticles } from "@/lib/content";
 import { ArticleCard } from "@/components/sections/ArticleCard";
 import { formatDate } from "@/lib/format";
 import { buildMetadata } from "@/lib/site";
@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   if (!article) notFound();
 
-  const sameLanguage = await getPublishedArticles(undefined, article.locale);
+  const sameLanguage = await getPublishedArticleCards(undefined, article.locale);
   const others = sameLanguage.filter((a) => a.slug !== slug);
   const related = [
     ...others.filter((a) => a.category === article.category),

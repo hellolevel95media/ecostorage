@@ -57,6 +57,12 @@ export type Article = {
   updated_at: string;
 }
 
+/** The columns a listing card needs: everything except the article body. */
+export type ArticleCardData = Pick<
+  Article,
+  "id" | "slug" | "title" | "category" | "thumbnail_url" | "excerpt" | "published_at" | "locale"
+>;
+
 export type Service = {
   id: string;
   slug: string;

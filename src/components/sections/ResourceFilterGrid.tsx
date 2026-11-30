@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArticleCard } from "@/components/sections/ArticleCard";
 import { CardCarousel } from "@/components/ui/CardCarousel";
-import type { Article } from "@/types/database";
+import type { ArticleCardData } from "@/types/database";
 
 export function ResourceFilterGrid({
   articles,
@@ -11,7 +11,7 @@ export function ResourceFilterGrid({
   byTopicLabel = "By topic",
   emptyMessage = "No articles in this topic yet.",
 }: {
-  articles: Article[];
+  articles: ArticleCardData[];
   /** These three default to the existing English copy, so the main
    * /resources page is completely unaffected — only the Chinese hub page
    * passes Chinese equivalents. */
@@ -53,8 +53,8 @@ export function ResourceFilterGrid({
         <p className="mt-6 text-sm text-foreground/60">{emptyMessage}</p>
       ) : (
         <CardCarousel gridClassName="lg:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((article) => (
-            <ArticleCard key={article.id} article={article} headingLevel="h2" />
+          {filtered.map((article, i) => (
+            <ArticleCard key={article.id} article={article} headingLevel="h2" eager={i < 3} />
           ))}
         </CardCarousel>
       )}

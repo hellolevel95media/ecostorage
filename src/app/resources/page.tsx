@@ -1,5 +1,5 @@
 import { ResourceFilterGrid } from "@/components/sections/ResourceFilterGrid";
-import { getPageSections, getPublishedArticles, resolveSection } from "@/lib/content";
+import { getPageSections, getPublishedArticleCards, resolveSection } from "@/lib/content";
 import { buildMetadata } from "@/lib/site";
 
 export const revalidate = 60;
@@ -14,7 +14,7 @@ export const metadata = buildMetadata({
 export default async function ResourcesPage() {
   const [sections, articles] = await Promise.all([
     getPageSections("resources"),
-    getPublishedArticles(),
+    getPublishedArticleCards(),
   ]);
 
   const intro = resolveSection(sections, "resources", "intro");
