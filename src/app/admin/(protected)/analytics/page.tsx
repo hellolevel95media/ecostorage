@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isoDaysAgo } from "@/lib/date-range";
 import { ga4Configured, runReport, type Ga4Report } from "@/lib/ga4";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import { BOT_KIND_LABELS, CHANNEL_LABELS, type BotKind, type Channel } from "@/lib/traffic-source";
 
 export const dynamic = "force-dynamic";
 
@@ -136,6 +137,7 @@ export default async function AdminAnalyticsPage(props: PageProps<"/admin/analyt
         <SetupNotice />
       )}
 
+      <CrawlerVisits days={days} />
       <BuiltInCounter />
     </div>
   );
@@ -478,6 +480,103 @@ function SetupNotice() {
   );
 }
 
+const SG_DATE_TIME = new Intl.DateTimeFormat("en-SG", {
+  timeZone: "Asia/Singapore",
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/**
+ * Crawlers and AI agents the server saw (bot_visits table, written by the
+ * proxy). Google Analytics cannot show these because bots do not run scripts.
+ * Names are self-declared in the user agent, so a few could be impersonators.
+ */
+async function CrawlerVisits({ days }: { days: Range }) {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("bot_visits")
+    .select("bot_name, operator, kind, path, created_at")
+    .gte("created_at", isoDaysAgo(days))
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (error) {
+    return (
+      <p className="mt-6 rounded-xl border border-border bg-card p-4 text-sm text-foreground/60">
+        AI assistant and crawler visits are not available yet: {error.message}
+      </p>
+    );
+  }
+
+  const rows = data ?? [];
+  const perKind = new Map<string, number>();
+  const perBot = new Map<string, { operator: string; kind: string; count: number; last: string }>();
+  const aiPages = new Map<string, number>();
+  for (const r of rows) {
+    perKind.set(r.kind, (perKind.get(r.kind) ?? 0) + 1);
+    const bot = perBot.get(r.bot_name);
+    // Rows arrive newest first, so the first row seen for a bot is its latest visit.
+    if (bot) bot.count += 1;
+    else perBot.set(r.bot_name, { operator: r.operator, kind: r.kind, count: 1, last: r.created_at });
+    if (r.kind === "ai_user_fetch" || r.kind === "ai_search_index") aiPages.set(r.path, (aiPages.get(r.path) ?? 0) + 1);
+  }
+  const bots = [...perBot.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 12);
+  const pages = [...aiPages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const kindLabel = (kind: string) => BOT_KIND_LABELS[kind as BotKind]?.label ?? kind;
+
+  return (
+    <section className="mt-6 rounded-xl border border-brand/30 bg-card p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold">AI assistants and crawlers</p>
+        <p className="text-xs text-foreground/50">
+          Last {days} days, {fmtInt(rows.length)} visits{rows.length >= 5000 ? " (latest 5,000 shown)" : ""}
+        </p>
+      </div>
+      <p className="mt-1 text-xs text-foreground/50">
+        Automated visitors that identify themselves, seen by the server. Google Analytics cannot see these. A name can be
+        faked, so treat single visits with care.
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {(Object.keys(BOT_KIND_LABELS) as BotKind[]).map((kind) => (
+          <div key={kind} className="rounded-lg border border-border p-3">
+            <p className="text-xs font-semibold text-foreground/50">{BOT_KIND_LABELS[kind].label}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums">{fmtInt(perKind.get(kind) ?? 0)}</p>
+            <p className="mt-1 text-[11px] leading-4 text-foreground/50">{BOT_KIND_LABELS[kind].note}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Table
+          title="Who visited"
+          head={["Visitor", "Type", "Visits", "Last seen"]}
+          rows={bots.map(([name, b]) => [
+            <span key="n" className="font-medium">
+              {name}
+              <span className="block text-xs font-normal text-foreground/50">{b.operator}</span>
+            </span>,
+            kindLabel(b.kind),
+            fmtInt(b.count),
+            SG_DATE_TIME.format(new Date(b.last)),
+          ])}
+          empty="No crawler visits recorded yet."
+        />
+        <Table
+          title="Pages AI assistants read"
+          subtitle="AI assistants and AI search indexes only"
+          head={["Page", "Visits"]}
+          rows={pages.map(([path, count]) => [
+            <span key="p" className="font-mono text-xs break-all">{path}</span>,
+            fmtInt(count),
+          ])}
+          empty="None yet."
+        />
+      </div>
+    </section>
+  );
+}
+
 /** The site's own anonymous page counter (page_views table), kept as a cross-check. */
 async function BuiltInCounter() {
   const supabase = await createServerSupabaseClient();
@@ -490,6 +589,18 @@ async function BuiltInCounter() {
   const byPath = new Map<string, number>();
   for (const row of rows) byPath.set(row.path, (byPath.get(row.path) ?? 0) + 1);
   const top = [...byPath.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  // First page of each visit, grouped by source. Separate query so the counter
+  // above still works if migration 12 (channel columns) has not been applied.
+  const { data: landings, error: landingsError } = await supabase
+    .from("page_views")
+    .select("channel")
+    .eq("is_landing", true)
+    .gte("created_at", isoDaysAgo(30))
+    .limit(5000);
+  const byChannel = new Map<string, number>();
+  for (const l of landings ?? []) byChannel.set(l.channel ?? "direct", (byChannel.get(l.channel ?? "direct") ?? 0) + 1);
+  const channels = [...byChannel.entries()].sort((a, b) => b[1] - a[1]);
 
   return (
     <details className="mt-8 rounded-xl border border-border bg-card p-5 text-sm">
@@ -506,6 +617,24 @@ async function BuiltInCounter() {
         ))}
         {top.length === 0 && <li className="text-foreground/50">No views recorded yet.</li>}
       </ul>
+      {!landingsError && (
+        <>
+          <p className="mt-4 font-semibold">Where visits came from (last 30 days)</p>
+          <p className="mt-1 text-foreground/60">
+            Counted from the first page of each visit. A link tagged utm_source=chatgpt.com shows as AI assistant even
+            though ChatGPT sends no referrer.
+          </p>
+          <ul className="mt-2 space-y-1">
+            {channels.map(([channel, count]) => (
+              <li key={channel} className="flex justify-between gap-4">
+                <span>{CHANNEL_LABELS[channel as Channel] ?? channel}</span>
+                <span className="tabular-nums">{count}</span>
+              </li>
+            ))}
+            {channels.length === 0 && <li className="text-foreground/50">No tracked visits yet.</li>}
+          </ul>
+        </>
+      )}
     </details>
   );
 }

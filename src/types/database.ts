@@ -89,6 +89,25 @@ export type PageView = {
   referrer: string | null;
   user_agent: string | null;
   created_at: string;
+  // Added by migration 12: only set on the first beacon after a full page load.
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  referrer_host: string | null;
+  channel: string | null;
+  is_landing: boolean;
+}
+
+/** One crawler / AI-agent request, written server-side by the proxy (migration 12). */
+export type BotVisit = {
+  id: number;
+  created_at: string;
+  bot_name: string;
+  operator: string;
+  kind: string;
+  path: string;
+  country: string | null;
+  user_agent: string | null;
 }
 
 export type Inquiry = {
@@ -154,6 +173,12 @@ export interface Database {
         Row: PageView;
         Insert: Partial<PageView> & Pick<PageView, "path">;
         Update: Partial<PageView>;
+        Relationships: [];
+      };
+      bot_visits: {
+        Row: BotVisit;
+        Insert: Partial<BotVisit> & Pick<BotVisit, "bot_name" | "operator" | "kind" | "path">;
+        Update: Partial<BotVisit>;
         Relationships: [];
       };
     };

@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
+import { classifyBot } from "@/lib/traffic-source";
+import { logBotVisit } from "@/lib/bot-visits";
 import { REFERRAL_COOKIE, refParamCode, referralCookieMaxAge, serializeReferral } from "@/lib/affiliate/referral-cookie";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -11,13 +13,21 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
  * itself stays public so signed-out users can reach it. Also refreshes the
  * Supabase auth cookie on every request so sessions don't expire mid-visit.
  */
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
-  // Public pages only reach the proxy when they carry ?ref= (see matcher):
-  // remember the affiliate referral for 14 days. Last click wins.
+  // Public pages reach the proxy only when they carry ?ref= or when the user
+  // agent names a known crawler / AI agent (see matcher), so normal visitors
+  // never pay for it.
   if (!pathname.startsWith("/api/") && !pathname.startsWith("/admin")) {
     const response = NextResponse.next();
+
+    // Crawler and AI-agent log (visit-source tracking, see docs/traffic-sources.md).
+    // Runs after the response is sent; classifyBot is null for every normal browser.
+    const bot = classifyBot(request.headers.get("user-agent"));
+    if (bot) event.waitUntil(logBotVisit(request, bot));
+
+    // Remember the affiliate referral for 14 days. Last click wins.
     const code = refParamCode(request.nextUrl.searchParams.get("ref"));
     if (code) {
       response.cookies.set(REFERRAL_COOKIE, serializeReferral(code), {
@@ -103,6 +113,34 @@ export const config = {
     {
       source: "/((?!api|admin|_next/static|_next/image|favicon.ico|.*\\..*).*)",
       has: [{ type: "query", key: "ref" }],
+    },
+    // Crawler / AI-agent log. The user-agent pattern must stay a literal (Next
+    // reads this config statically) and must list the same tokens as BOT_RULES
+    // in src/lib/traffic-source.ts: scripts/test-traffic-source.mjs checks it.
+    // Anchored by Next as ^...$, hence the .* on both sides.
+    {
+      source: "/((?!api|admin|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+      has: [
+        {
+          type: "header",
+          key: "user-agent",
+          value:
+            ".*(ChatGPT-User|OAI-SearchBot|GPTBot|Claude-User|Claude-SearchBot|ClaudeBot|anthropic-ai|Perplexity-User|PerplexityBot|MistralAI-User|DuckAssistBot|meta-externalfetcher|YouBot|meta-externalagent|Bytespider|Amazonbot|CCBot|cohere-ai|Diffbot|Googlebot|Google-InspectionTool|GoogleOther|bingbot|Applebot|DuckDuckBot|WhatsApp|facebookexternalhit|BingPreview|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot).*",
+        },
+      ],
+    },
+    // The files crawlers fetch first. The pattern above skips any path with a
+    // dot, so these three are listed explicitly.
+    {
+      source: "/(robots\\.txt|llms\\.txt|sitemap\\.xml)",
+      has: [
+        {
+          type: "header",
+          key: "user-agent",
+          value:
+            ".*(ChatGPT-User|OAI-SearchBot|GPTBot|Claude-User|Claude-SearchBot|ClaudeBot|anthropic-ai|Perplexity-User|PerplexityBot|MistralAI-User|DuckAssistBot|meta-externalfetcher|YouBot|meta-externalagent|Bytespider|Amazonbot|CCBot|cohere-ai|Diffbot|Googlebot|Google-InspectionTool|GoogleOther|bingbot|Applebot|DuckDuckBot|WhatsApp|facebookexternalhit|BingPreview|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot).*",
+        },
+      ],
     },
   ],
 };
