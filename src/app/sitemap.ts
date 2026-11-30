@@ -16,10 +16,13 @@ const STATIC_ROUTES = [
   "/cookies",
 ];
 
-// Hourly refresh. The sitemap reads articles through the cookie-free public
-// client, so it is statically cached; without this it stays frozen at the last
-// deploy and new articles never appear (revalidatePath alone proved unreliable).
-export const revalidate = 3600;
+// Rendered on every request. The ISR cache (revalidate = 3600 plus
+// revalidatePath from the publish cron) stopped refreshing this route in
+// production: the live sitemap stayed frozen at the 28 Nov 2026 deploy while
+// llms.txt, with identical config, kept refreshing. The query is one small
+// read and crawlers fetch the sitemap rarely, so always-fresh is cheaper than
+// a stale sitemap that hides new articles.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // "all" — the sitemap should list every published page regardless of
