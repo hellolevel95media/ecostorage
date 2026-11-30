@@ -20,13 +20,21 @@ function withArticleSource(href: string, articleSlug?: string): string {
   return `${beforeHash.slice(0, queryAt)}?${params.toString()}${hash}`;
 }
 
-/** Renders article text with [label](href) links. Internal paths use
- * next/link; external https links open in a new tab. */
+/** Renders article text with [label](href) links and **bold**. Internal paths
+ * use next/link; external https links open in a new tab. */
 export function InlineText({ text, articleSlug }: { text: string; articleSlug?: string }) {
   return (
     <>
       {parseInline(text).map((node, i) => {
         if (node.type === "text") return <span key={i}>{node.text}</span>;
+        if (node.type === "bold") {
+          // Bold text may itself hold a link: **[label](/path)**
+          return (
+            <strong key={i} className="font-semibold text-foreground">
+              <InlineText text={node.text} articleSlug={articleSlug} />
+            </strong>
+          );
+        }
         const className = "font-semibold text-brand-ink underline underline-offset-2 hover:no-underline";
         return node.href.startsWith("/") ? (
           <Link key={i} href={withArticleSource(node.href, articleSlug)} className={className}>

@@ -12,9 +12,15 @@
  *                     questions" heading these become FAQPage JSON-LD
  *   "- item" lines    bullet list
  *   [text](/path)     inline link (internal paths or https:// only)
+ *   **text**          bold
+ *
+ * A "## " or "### " heading counts as its own block even when the next line
+ * follows it with no blank line in between.
  */
 const MEDIA_MARKER = /^\[\[media:(.+)\]\]$/;
-const LINK_PATTERN = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+// One pass over a text run: a [label](href) link (groups 1, 2) or **bold** (group 3).
+const INLINE_PATTERN = /\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*/g;
+const HEADING_LINE = /^#{2,3} \S/;
 const FAQ_HEADING = /^(frequently asked questions|faqs?|常见问题)/i;
 
 export type ArticleBodyBlock =
@@ -24,16 +30,45 @@ export type ArticleBodyBlock =
   | { type: "list"; items: string[] }
   | { type: "media"; url: string };
 
-export type InlineNode = { type: "text"; text: string } | { type: "link"; text: string; href: string };
+export type InlineNode =
+  | { type: "text"; text: string }
+  | { type: "link"; text: string; href: string }
+  | { type: "bold"; text: string };
 
 export interface FaqItem {
   question: string;
   answer: string;
 }
 
-export function parseArticleBody(body: string): ArticleBodyBlock[] {
+/** Blank-line separated chunks, with every "## " / "### " heading line pulled
+ * out as a chunk of its own. Drafts often put the answer on the very next line
+ * after a "### Question?" heading; without this the whole chunk was shown as a
+ * paragraph with the "###" visible and the FAQ markup was lost. */
+function splitChunks(body: string): string[] {
   return body
+    .replace(/\r\n?/g, "\n")
     .split("\n\n")
+    .flatMap((chunk) => {
+      const lines = chunk.split("\n");
+      if (lines.length === 1) return [chunk];
+      const out: string[] = [];
+      let rest: string[] = [];
+      for (const line of lines) {
+        if (HEADING_LINE.test(line.trim())) {
+          if (rest.length) out.push(rest.join("\n"));
+          rest = [];
+          out.push(line);
+        } else {
+          rest.push(line);
+        }
+      }
+      if (rest.length) out.push(rest.join("\n"));
+      return out;
+    });
+}
+
+export function parseArticleBody(body: string): ArticleBodyBlock[] {
+  return splitChunks(body)
     .map((chunk) => chunk.trim())
     .filter(Boolean)
     .map((chunk) => {
@@ -56,21 +91,21 @@ function isSafeHref(href: string): boolean {
 export function parseInline(text: string): InlineNode[] {
   const nodes: InlineNode[] = [];
   let last = 0;
-  for (const m of text.matchAll(LINK_PATTERN)) {
-    const [full, label, href] = m;
+  for (const m of text.matchAll(INLINE_PATTERN)) {
+    const [full, label, href, bold] = m;
     const start = m.index ?? 0;
-    if (!isSafeHref(href)) continue;
+    if (label !== undefined && !isSafeHref(href)) continue;
     if (start > last) nodes.push({ type: "text", text: text.slice(last, start) });
-    nodes.push({ type: "link", text: label, href });
+    nodes.push(bold !== undefined ? { type: "bold", text: bold } : { type: "link", text: label, href });
     last = start + full.length;
   }
   if (last < text.length) nodes.push({ type: "text", text: text.slice(last) });
   return nodes;
 }
 
-/** Link markup removed, for plain-text uses (JSON-LD, meta tags). */
+/** Link and bold markup removed, for plain-text uses (JSON-LD, meta tags). */
 export function stripInline(text: string): string {
-  return text.replace(LINK_PATTERN, "$1");
+  return text.replace(INLINE_PATTERN, (_full, label, _href, bold) => (bold !== undefined ? stripInline(bold) : label));
 }
 
 /** Q&A pairs from an "## Frequently asked questions" section: each
