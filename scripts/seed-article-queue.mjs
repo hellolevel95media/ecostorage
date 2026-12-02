@@ -61,7 +61,9 @@ function parseArticle(file) {
   }
   const tags = meta.tags.replace(/^\[|\]$/g, "").split(",").map((t) => t.trim()).filter(Boolean);
   const body = m[2].trim();
-  if (/^#{3,} |^\d+\. /m.test(body)) throw new Error(`${file}: body uses unsupported ### headings or numbered lists`);
+  // ### is allowed only as FAQ questions (src/lib/article-body.ts renders them there).
+  const beforeFaq = body.split(/^## Frequently asked questions\s*$/m)[0];
+  if (/^#{3,} /m.test(beforeFaq) || /^#{4,} |^\d+\. /m.test(body)) throw new Error(`${file}: body uses unsupported ### headings outside the FAQ, or numbered lists`);
   if (meta.excerpt.length > 160) throw new Error(`${file}: excerpt is over 160 characters`);
   return { file, ...meta, tags, body };
 }
@@ -70,15 +72,37 @@ const files = readdirSync(queueDir).filter((f) => /^\d\d-.*\.md$/.test(f)).sort(
 const articles = files.map(parseArticle);
 
 // Publish times are UTC, shortly before the 09:00 UTC (17:00 Singapore) cron run.
-function dateFor(i) {
-  const d = new Date(`${start}T${at}:00Z`);
+// A queue file may pin its own date with "date: YYYY-MM-DD" in its header.
+function dateFor(i, a) {
+  const d = new Date(`${a?.date ?? start}T${at}:00Z`);
+  if (a?.date) return d.toISOString();
   d.setUTCDate(d.getUTCDate() + i * every);
   return d.toISOString();
 }
 
+// Body images are written as [[media:local-file.webp]] and uploaded on --apply.
+const bodyImages = (a) => [...a.body.matchAll(/\[\[media:([\w.-]+\.webp)\]\]/g)].map((m) => m[1]);
 for (const a of articles) {
-  const img = join(imageDir, a.image);
-  if (!existsSync(img)) throw new Error(`${a.file}: image ${a.image} not found`);
+  if (a.date && !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) throw new Error(`${a.file}: date must look like 2026-12-08`);
+  a.missing = [a.image, ...bodyImages(a)].filter((f) => !existsSync(join(imageDir, f)));
+}
+
+async function uploadImage(file, alt, slug) {
+  const imgPath = join(imageDir, file);
+  const storagePath = `${Date.now()}-${file.replace(/^\d\d-/, "")}`;
+  const { error: upErr } = await supabase.storage
+    .from("media")
+    .upload(storagePath, readFileSync(imgPath), { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+  if (upErr) throw new Error(`${slug}: image upload failed: ${upErr.message}`);
+  const { error: mediaErr } = await supabase.from("media_assets").insert({
+    file_name: file.replace(/^\d\d-/, ""),
+    file_path: storagePath,
+    file_type: "image/webp",
+    file_size: statSync(imgPath).size,
+    alt_text: alt,
+  });
+  if (mediaErr) throw new Error(`${slug}: media_assets insert failed: ${mediaErr.message}`);
+  return supabase.storage.from("media").getPublicUrl(storagePath).data.publicUrl;
 }
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -96,42 +120,31 @@ const taken = new Set((existing ?? []).map((r) => r.slug));
 console.log(apply ? "APPLY" : "DRY RUN (nothing is written)");
 let count = 0;
 for (const [i, a] of articles.entries()) {
-  const when = dateFor(i);
+  const when = dateFor(i, a);
   if (taken.has(a.slug)) {
     console.log(`skip  ${a.slug} (already exists)`);
     continue;
   }
+  if (a.missing.length) {
+    console.log(`wait  ${a.slug} (image not ready: ${a.missing.join(", ")})`);
+    continue;
+  }
   const words = a.body.split(/\s+/).length;
-  console.log(`${when.slice(0, 10)}  ${a.slug}  [${a.category}]  ${words} words  ${a.image}`);
+  console.log(`${when.slice(0, 10)}  ${a.slug}  [${a.category}]  ${words} words  ${[a.image, ...bodyImages(a)].join(", ")}`);
   count++;
   if (!apply) continue;
 
-  const imgPath = join(imageDir, a.image);
-  const fileData = readFileSync(imgPath);
-  const storagePath = `${Date.now()}-${a.image.replace(/^\d\d-/, "")}`;
-  const { error: upErr } = await supabase.storage
-    .from("media")
-    .upload(storagePath, fileData, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
-  if (upErr) throw new Error(`${a.slug}: image upload failed: ${upErr.message}`);
-
-  const { error: mediaErr } = await supabase.from("media_assets").insert({
-    file_name: a.image.replace(/^\d\d-/, ""),
-    file_path: storagePath,
-    file_type: "image/webp",
-    file_size: statSync(imgPath).size,
-    alt_text: a.image_alt,
-  });
-  if (mediaErr) throw new Error(`${a.slug}: media_assets insert failed: ${mediaErr.message}`);
-
-  const { data: pub } = supabase.storage.from("media").getPublicUrl(storagePath);
+  const thumbUrl = await uploadImage(a.image, a.image_alt, a.slug);
+  let body = a.body;
+  for (const f of bodyImages(a)) body = body.replace(`[[media:${f}]]`, `[[media:${await uploadImage(f, a.image_alt, a.slug)}]]`);
   const { error: insErr } = await supabase.from("articles").insert({
     slug: a.slug,
     title: a.title,
     category: a.category,
     tags: a.tags,
-    thumbnail_url: pub.publicUrl,
+    thumbnail_url: thumbUrl,
     excerpt: a.excerpt,
-    body: a.body,
+    body,
     status: "draft",
     locale: "en",
     author: "EcoStorage Team",

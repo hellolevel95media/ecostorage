@@ -248,6 +248,12 @@ to `/personal#quote`, anchor `id="quote"` is in `StorageCalculator.tsx`). Workfl
 approves, then write to the DB (`update articles set body = rtrim(body) || $$...$$`, or insert as draft).
 Never write to live DB without the owner's OK; drafts are safe until their date.
 
+**Update 2026-12-02 (supersedes the list below):** non-HIP drafts publish on odd dates 3-29 Dec (14 in DB, last 29 Dec).
+11 HIP/reno drafts written in `content/articles/queue/31-41` for even dates 8-28 Dec (each pins `date:` in its header).
+Topics from marketing (`C:socmarkhandoffs	o-publishing_2026-12-02_hip-reno-topics.md`); facts checked against the HIP booklet PDF and live HDB pages.
+First-hand voice is now "we helped this family" (owner decision 2 Dec): we stored their fabric sofa and the pieces blocking contractors ~4 months; back with surface dust a wet wipe cleared.
+NOT YET IN DB: seeding with `--apply` was blocked by the permission classifier; owner to run `node scripts/seed-article-queue.mjs --start 2026-12-08 --at 08:50 --apply`.
+Script now skips drafts whose thumbnail is missing and uploads `[[media:local.webp]]` body images. Thumbnails 33-41 pending from editing (WebP 1200x800 <=60 KB).
 **Queue now (all `draft`):**
 - HIP daily: 15 hip-with-seniors-children-pets, 16 hip-move-out-or-stay-home,
   17 hip-when-nobody-is-home-all-day, 18 hip-defects-damaged-belongings, 19 hip-toilet-water-test-opt-out,
