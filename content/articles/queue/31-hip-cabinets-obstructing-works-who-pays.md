@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [HIP, cabinets, kitchen, toilet, planning, storage]
 excerpt: HDB's HIP booklet says owners remove and reinstate cabinets that block the works, at their own cost. What that covers, and how to plan around it.
 image: 31-hip-cabinets-obstructing-works.webp
-date: 2026-12-08
+date: 2026-12-14
 image_alt: Kitchen cabinet doors open with the contents packed into labelled boxes before HIP works
 ---
 

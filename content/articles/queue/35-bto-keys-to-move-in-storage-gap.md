@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [BTO, renovation, key collection, storage, planning]
 excerpt: Collecting your BTO keys starts a clock: defects, permits and renovation. Where your belongings go while the new flat isn't ready yet.
 image: 35-bto-keys-to-move-in-storage-gap.webp
-date: 2026-12-16
+date: 2026-12-22
 image_alt: Empty new BTO living room with a few labelled boxes by the door
 ---
 

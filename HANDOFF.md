@@ -248,6 +248,8 @@ to `/personal#quote`, anchor `id="quote"` is in `StorageCalculator.tsx`). Workfl
 approves, then write to the DB (`update articles set body = rtrim(body) || $$...$$`, or insert as draft).
 Never write to live DB without the owner's OK; drafts are safe until their date.
 
+**Update 2026-12-04 (supersedes the dates below):** 5 owner-approved buyer-intent drafts (queue 42-46: storage cost as % of replacement, pallet count, where to put furniture, self-storage vs pallet, storage with pickup; no dollar figures by owner choice) seeded in DB for 7-11 Dec. Every draft from 7 Dec on moved +6 days in DB (odd/even lanes kept: non-HIP odd 13 Dec-4 Jan, HIP even 14 Dec on); file pins 31-41 moved +6 too (33-41 still need thumbnails). Cron publishes max 1/day, so never double-book a date. Article pages now show a WhatsApp nudge bubble (`WhatsAppNudge.tsx`, GA4 `whatsapp_nudge_shown`/`_click`); owner to register `article`/`topic` custom dimensions in GA4 Admin. 4 Dec funnel: 0 real form leads ever (6 GA4 leads 15-17 Nov were tests); ~1 in 120 landings reaches /personal.
+
 **Update 2026-12-02 (supersedes the list below):** non-HIP drafts publish on odd dates 3-29 Dec (14 in DB, last 29 Dec).
 11 HIP/reno drafts written in `content/articles/queue/31-41` for even dates 8-28 Dec (each pins `date:` in its header).
 Topics from marketing (`C:socmarkhandoffs	o-publishing_2026-12-02_hip-reno-topics.md`); facts checked against the HIP booklet PDF and live HDB pages.

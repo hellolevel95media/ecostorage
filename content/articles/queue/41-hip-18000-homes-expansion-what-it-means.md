@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [HIP, news, EASE, planning]
 excerpt: HDB selected over 18,000 more flats for HIP in May 2026. What the programme covers, how selection leads to works, and how to prepare.
 image: 41-hip-18000-homes-expansion-what-it-means.webp
-date: 2026-12-28
+date: 2027-01-03
 image_alt: Row of older HDB blocks of the kind selected for the Home Improvement Programme
 ---
 

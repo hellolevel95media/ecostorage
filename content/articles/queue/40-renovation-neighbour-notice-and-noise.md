@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [renovation, neighbours, noise, HDB rules]
 excerpt: HDB's rules on telling neighbours, the Notice of Renovation and noisy-work hours, and how to keep the peace on your floor.
 image: 40-renovation-neighbour-notice-and-noise.webp
-date: 2026-12-26
+date: 2027-01-01
 image_alt: A written renovation notice being handed to a neighbour in an HDB corridor
 ---
 

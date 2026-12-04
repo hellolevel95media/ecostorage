@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [renovation, decluttering, disposal, storage, HDB rules]
 excerpt: Before renovation starts, every piece of furniture needs a decision. HDB's debris rules, and a simple way to sort keep, store and dispose.
 image: 36-renovation-old-furniture-keep-store-dispose.webp
-date: 2026-12-18
+date: 2026-12-24
 image_alt: A room with furniture sorted into labelled keep, store and dispose groups
 ---
 

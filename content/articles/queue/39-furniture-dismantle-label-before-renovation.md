@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [renovation, furniture, packing, labelling, storage]
 excerpt: Furniture that comes apart carelessly rarely goes back together well. A practical way to photograph, dismantle, bag and label it before works.
 image: 39-furniture-dismantle-label-before-renovation.webp
-date: 2026-12-24
+date: 2026-12-30
 image_alt: Bed frame being dismantled with screws bagged and labelled
 ---
 

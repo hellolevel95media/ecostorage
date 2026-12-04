@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [HIP, return, cleaning, defects, storage]
 excerpt: HIP works end, but the dust doesn't leave with the contractors. How to clean, check and move your belongings back in the right order.
 image: 32-moving-belongings-back-after-hip.webp
-date: 2026-12-10
+date: 2026-12-16
 image_alt: Furniture wrapped and ready to move, with labelled boxes stacked on a trolley
 ---
 

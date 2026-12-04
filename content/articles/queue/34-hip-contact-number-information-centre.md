@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [HIP, contact, information centre, facilities]
 excerpt: Where to find your HIP Information Centre's hotline, what it can help with, and the facilities HDB sets up at the void deck during works.
 image: 34-hip-contact-number-information-centre.webp
-date: 2026-12-14
+date: 2026-12-20
 image_alt: Temporary toilet cubicles set up at an HDB void deck during HIP works
 ---
 

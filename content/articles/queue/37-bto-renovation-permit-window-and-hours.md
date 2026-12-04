@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [BTO, renovation, permit, working hours, planning]
 excerpt: HDB gives new BTO flats 3 months from the permit to finish approved renovations. The hours, rules and limits that shape your timeline.
 image: 37-bto-renovation-permit-window-and-hours.webp
-date: 2026-12-20
+date: 2026-12-26
 image_alt: Notice of Renovation displayed outside a new HDB flat
 ---
 

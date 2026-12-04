@@ -5,7 +5,7 @@ category: HIP & Renovation
 tags: [HIP, schedule, polling, planning]
 excerpt: Where HDB publishes HIP polling dates, results and works schedules, how to read them, and what each stage means for your plans.
 image: 33-hip-schedule-2026-by-town-check-hdb.webp
-date: 2026-12-12
+date: 2026-12-18
 image_alt: HIP notice board at an HDB void deck showing the precinct's works schedule
 ---
 
