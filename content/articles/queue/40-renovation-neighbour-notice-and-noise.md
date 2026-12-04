@@ -6,7 +6,7 @@ tags: [renovation, neighbours, noise, HDB rules]
 excerpt: HDB's rules on telling neighbours, the Notice of Renovation and noisy-work hours, and how to keep the peace on your floor.
 image: 40-renovation-neighbour-notice-and-noise.webp
 date: 2027-01-01
-image_alt: A written renovation notice being handed to a neighbour in an HDB corridor
+image_alt: Tile-cutting equipment set up in a stripped bathroom
 ---
 
 A renovation is loud for you, and louder for the people who share your walls. HDB has clear rules about telling neighbours, displaying notices and keeping noisy work to set hours. Following them closely, and going a little further, keeps relations on your floor good for years after the works end.

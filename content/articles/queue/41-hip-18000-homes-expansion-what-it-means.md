@@ -6,7 +6,7 @@ tags: [HIP, news, EASE, planning]
 excerpt: HDB selected over 18,000 more flats for HIP in May 2026. What the programme covers, how selection leads to works, and how to prepare.
 image: 41-hip-18000-homes-expansion-what-it-means.webp
 date: 2027-01-03
-image_alt: Row of older HDB blocks of the kind selected for the Home Improvement Programme
+image_alt: View over an HDB estate from a block under HIP works
 ---
 
 In May 2026, the Ministry of National Development and HDB announced that over 18,000 more HDB flats across Singapore had been selected for the Home Improvement Programme (HIP). If your block is on the list, upgrading is coming, though not immediately. Here is what the announcement said, what HIP covers and how the steps after selection play out.

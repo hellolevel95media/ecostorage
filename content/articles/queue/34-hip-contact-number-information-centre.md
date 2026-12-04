@@ -6,7 +6,7 @@ tags: [HIP, contact, information centre, facilities]
 excerpt: Where to find your HIP Information Centre's hotline, what it can help with, and the facilities HDB sets up at the void deck during works.
 image: 34-hip-contact-number-information-centre.webp
 date: 2026-12-20
-image_alt: Temporary toilet cubicles set up at an HDB void deck during HIP works
+image_alt: An air-conditioned rest room set up at an HDB void deck during HIP works
 ---
 
 People search for "HIP contact number" expecting a single hotline. In practice, each HIP precinct has its own Information Centre, with its own toll-free number. Here is where to find it, what it handles and what else HDB provides while the works are on.

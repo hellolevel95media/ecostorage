@@ -6,7 +6,7 @@ tags: [renovation, decluttering, disposal, storage, HDB rules]
 excerpt: Before renovation starts, every piece of furniture needs a decision. HDB's debris rules, and a simple way to sort keep, store and dispose.
 image: 36-renovation-old-furniture-keep-store-dispose.webp
 date: 2026-12-24
-image_alt: A room with furniture sorted into labelled keep, store and dispose groups
+image_alt: Belongings gathered into one corner of a room before works start
 ---
 
 A renovation forces a decision on every piece of furniture in the room being worked on. It can stay and be protected, leave for storage, or go for good. Leave the decision until the contractor arrives and you end up with furniture stacked in the corridor, which HDB's rules don't allow.

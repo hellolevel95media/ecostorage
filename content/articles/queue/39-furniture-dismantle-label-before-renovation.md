@@ -6,7 +6,7 @@ tags: [renovation, furniture, packing, labelling, storage]
 excerpt: Furniture that comes apart carelessly rarely goes back together well. A practical way to photograph, dismantle, bag and label it before works.
 image: 39-furniture-dismantle-label-before-renovation.webp
 date: 2026-12-30
-image_alt: Bed frame being dismantled with screws bagged and labelled
+image_alt: A mover bagging screws and fittings from dismantled furniture
 ---
 
 Large furniture often has to come apart before a renovation or HIP. Bed frames, wardrobes, shelving and dining tables don't fit through doors or lifts in one piece, and they take up far less space flat-packed. Taking them apart is quick. Putting them back together weeks later, without the right screws or any memory of how the pieces fit, is where things go wrong.

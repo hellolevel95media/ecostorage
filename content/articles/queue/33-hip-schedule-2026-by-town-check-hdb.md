@@ -6,7 +6,7 @@ tags: [HIP, schedule, polling, planning]
 excerpt: Where HDB publishes HIP polling dates, results and works schedules, how to read them, and what each stage means for your plans.
 image: 33-hip-schedule-2026-by-town-check-hdb.webp
 date: 2026-12-18
-image_alt: HIP notice board at an HDB void deck showing the precinct's works schedule
+image_alt: A HIP block party poster on an HDB block noticeboard
 ---
 
 **Check HDB for the latest.** HIP schedules change as polls close and works progress. The dates in this article were taken from HDB's HIP page on 2 December 2026. Always confirm your own block's dates on HDB's website or your precinct noticeboard.

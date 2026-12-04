@@ -6,7 +6,7 @@ tags: [resale, renovation, permit, extension of stay, planning]
 excerpt: Resale renovations must finish within a month of the HDB permit. How the window, extension of stay and hacking rules shape your move.
 image: 38-resale-flat-reno-permit-window.webp
 date: 2026-12-28
-image_alt: A resale HDB flat being cleared room by room before renovation
+image_alt: Plastic sheeting taped across a doorway to seal off a room during works
 ---
 
 Buying a resale flat often comes with a renovation, and HDB gives existing blocks a much shorter window than new ones. That one rule, along with the seller's possible extension of stay, decides when you can renovate and where your belongings wait in the meantime.
