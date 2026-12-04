@@ -1,6 +1,6 @@
 import { TrackedLink } from "@/components/ui/TrackedLink";
 
-const WHATSAPP_NUMBER = "6588991184";
+export const WHATSAPP_NUMBER = "6588991184";
 const WHATSAPP_MESSAGE =
   "Hi EcoStorage! I'd like to find out more about your storage plans.";
 

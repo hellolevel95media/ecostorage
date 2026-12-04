@@ -23,6 +23,8 @@ export type AnalyticsEvent =
   | { name: "calculator_start"; params: { trigger: "size_guide" | "units" | "contact" } }
   | { name: "calculator_step"; params: { step: string } }
   | { name: "whatsapp_click"; params: { location: string } }
+  | { name: "whatsapp_nudge_shown"; params: { article: string; topic: string } }
+  | { name: "whatsapp_nudge_click"; params: { article: string; topic: string } }
   | { name: "phone_click"; params: { location: string } }
   | { name: "email_click"; params: { location: string } }
   | { name: "promo_applied"; params: ({ free_months: number; commitment_months: number } | { kind: "promo"; discount_type: string; duration: string }) & { source: "link" | "typed"; article?: string } }

@@ -10,6 +10,7 @@ import { ArticleJsonLd } from "@/components/seo/ArticleJsonLd";
 import { extractFaq, parseArticleBody } from "@/lib/article-body";
 import { InlineText } from "@/components/ui/InlineText";
 import { inferMediaKind } from "@/lib/media";
+import { WhatsAppNudge } from "@/components/ui/WhatsAppNudge";
 
 export const revalidate = 60;
 
@@ -110,7 +111,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           measure even though the title/hero image above use the wider
           max-w-3xl column — unconstrained text at that width ran well
           over 100 characters per line. */}
-      <div className="mt-8 max-w-prose space-y-4 text-foreground/80">
+      <div id="article-body" className="mt-8 max-w-prose space-y-4 text-foreground/80">
         {article.excerpt && <p className="text-lg text-foreground">{article.excerpt}</p>}
         {blocks.length ? (
           blocks.map((block, i) =>
@@ -147,6 +148,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <p>Full article content will appear here once published from the admin CMS.</p>
         )}
       </div>
+
+      {article.locale !== "zh" && (
+        <WhatsAppNudge
+          slug={article.slug}
+          title={article.title}
+          category={article.category}
+          tags={article.tags}
+          bodyId="article-body"
+        />
+      )}
 
       <div className="mt-10">
         <ButtonLink href="/contact">Talk to an EcoStorage specialist</ButtonLink>
